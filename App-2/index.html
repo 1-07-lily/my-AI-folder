@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>마음 쉼표 · 학생 상담 신청</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #fff8ef;
+      --paper: #fffdf9;
+      --peach: #ffd9c0;
+      --peach-soft: #ffeadb;
+      --coral: #e8835f;
+      --coral-dark: #c9653f;
+      --brown: #5b4033;
+      --brown-soft: #8a6d5e;
+      --line: #f0dccb;
+      --green: #7fae8a;
+      --shadow: 0 10px 30px rgba(201, 101, 63, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      color: var(--brown);
+      background:
+        radial-gradient(circle at 10% 0%, #ffe4cf 0, transparent 40%),
+        radial-gradient(circle at 100% 30%, #fff0c9 0, transparent 35%),
+        var(--cream);
+      min-height: 100vh;
+      padding: 32px 16px 60px;
+      line-height: 1.6;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; }
+
+    header { text-align: center; margin-bottom: 28px; }
+    .badge {
+      display: inline-block; background: var(--peach-soft); color: var(--coral-dark);
+      padding: 4px 14px; border-radius: 999px; font-size: 14px; margin-bottom: 12px;
+    }
+    h1 { font-family: "Jua", sans-serif; font-weight: 400; font-size: 34px; color: var(--brown); }
+    h1 .leaf { display: inline-block; transform: rotate(-12deg); }
+    header p { color: var(--brown-soft); margin-top: 8px; font-size: 15px; }
+
+    .card {
+      background: var(--paper); border-radius: 24px; box-shadow: var(--shadow);
+      padding: 28px 24px; border: 1px solid var(--line);
+    }
+    .section { margin-bottom: 26px; }
+    .section:last-of-type { margin-bottom: 8px; }
+    .section-title {
+      font-family: "Jua", sans-serif; font-size: 18px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-title .num {
+      width: 26px; height: 26px; border-radius: 50%; background: var(--coral); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(3, 1fr) 1.6fr; gap: 10px; }
+    @media (max-width: 520px) { .grid-4 { grid-template-columns: repeat(3, 1fr); } .grid-4 .name { grid-column: 1 / -1; } }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--brown-soft); }
+    select, input[type="text"], input[type="date"], textarea {
+      font-family: inherit; font-size: 16px; color: var(--brown);
+      background: #fff; border: 2px solid var(--line); border-radius: 14px;
+      padding: 11px 12px; width: 100%; outline: none; transition: border-color .2s, box-shadow .2s;
+      appearance: none; -webkit-appearance: none;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9653f' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center; padding-right: 30px;
+    }
+    select:focus, input:focus, textarea:focus { border-color: var(--coral); box-shadow: 0 0 0 4px var(--peach-soft); }
+    textarea { resize: vertical; min-height: 140px; line-height: 1.6; }
+    .hint { font-size: 13px; color: var(--brown-soft); margin-top: 6px; }
+    .counter { text-align: right; font-size: 13px; color: var(--brown-soft); margin-top: 4px; }
+
+    .periods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    @media (max-width: 420px) { .periods { grid-template-columns: repeat(3, 1fr); } }
+    .period input { position: absolute; opacity: 0; pointer-events: none; }
+    .period span {
+      display: block; text-align: center; padding: 10px 0; border-radius: 14px;
+      border: 2px solid var(--line); background: #fff; cursor: pointer; font-size: 15px;
+      transition: all .18s;
+    }
+    .period span:hover { border-color: var(--peach); background: var(--peach-soft); }
+    .period input:checked + span {
+      background: var(--coral); border-color: var(--coral); color: #fff; transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(232, 131, 95, .35);
+    }
+    .period input:disabled + span {
+      background: #f4eee9; color: #c4b3a8; border-style: dashed; cursor: not-allowed; text-decoration: line-through;
+    }
+    .period input:focus-visible + span { box-shadow: 0 0 0 4px var(--peach-soft); }
+
+    .privacy {
+      display: flex; gap: 10px; align-items: flex-start; background: var(--peach-soft);
+      border-radius: 14px; padding: 12px 14px; font-size: 14px; margin: 18px 0 20px; cursor: pointer;
+    }
+    .privacy input { accent-color: var(--coral); width: 18px; height: 18px; margin-top: 3px; flex-shrink: 0; }
+
+    button.submit {
+      width: 100%; font-family: "Jua", sans-serif; font-size: 20px; color: #fff;
+      background: linear-gradient(135deg, #f19a72, var(--coral-dark)); border: none; border-radius: 18px;
+      padding: 15px; cursor: pointer; box-shadow: 0 8px 20px rgba(201, 101, 63, .3); transition: transform .15s, opacity .2s;
+    }
+    button.submit:hover { transform: translateY(-2px); }
+    button.submit:disabled { opacity: .6; cursor: wait; transform: none; }
+
+    .error { color: #c0392b; font-size: 13px; margin-top: 6px; display: none; }
+    .invalid .error { display: block; }
+    .invalid select, .invalid input, .invalid textarea { border-color: #e7a19a; }
+
+    .done { text-align: center; padding: 20px 6px; display: none; }
+    .done .big { font-size: 56px; }
+    .done h2 { font-family: "Jua", sans-serif; font-weight: 400; font-size: 26px; margin: 8px 0; }
+    .done .summary {
+      background: var(--cream); border-radius: 16px; padding: 14px 18px; margin: 18px 0; text-align: left; font-size: 15px;
+    }
+    .done .summary b { color: var(--coral-dark); }
+    .done button { background: #fff; color: var(--coral-dark); border: 2px solid var(--coral); box-shadow: none; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px);
+      background: var(--brown); color: #fff; padding: 12px 20px; border-radius: 14px; font-size: 15px;
+      transition: transform .3s; z-index: 10; max-width: 90%;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer { text-align: center; color: var(--brown-soft); font-size: 13px; margin-top: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">🌱 언제든 이야기해도 괜찮아요</span>
+      <h1><span class="leaf">🍂</span> 마음 쉼표 상담 신청</h1>
+      <p>고민이 있거나 이야기 나누고 싶은 일이 있다면 편하게 신청해 주세요.<br />선생님이 확인 후 따로 연락할게요.</p>
+    </header>
+
+    <main class="card">
+      <form id="form" novalidate>
+        <div class="section">
+          <div class="section-title"><span class="num">1</span> 나는 누구인가요?</div>
+          <div class="grid-4">
+            <label class="field" id="f-grade">학년
+              <select name="grade" required>
+                <option value="">선택</option>
+                <option>1</option><option>2</option><option>3</option>
+              </select>
+              <span class="error">학년을 골라주세요</span>
+            </label>
+            <label class="field" id="f-class">반
+              <select name="classNo" required></select>
+              <span class="error">반을 골라주세요</span>
+            </label>
+            <label class="field" id="f-number">번호
+              <select name="number" required></select>
+              <span class="error">번호를 골라주세요</span>
+            </label>
+            <label class="field name" id="f-name">이름
+              <input type="text" name="name" maxlength="20" placeholder="예) 김하늘" autocomplete="off" required />
+              <span class="error">이름을 적어주세요</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><span class="num">2</span> 언제 만날까요?</div>
+          <label class="field" id="f-date">희망 날짜
+            <input type="date" name="date" required />
+            <span class="error">주말을 제외한 오늘 이후 날짜를 골라주세요</span>
+          </label>
+          <div class="field" id="f-period" style="margin-top:14px;">
+            <span style="font-size:14px;color:var(--brown-soft);margin-bottom:6px;display:block;">희망 시간</span>
+            <div class="periods" id="periods"></div>
+            <p class="hint" id="periodHint">날짜를 고르면 이미 예약된 시간은 회색으로 표시돼요.</p>
+            <span class="error">희망 시간을 골라주세요</span>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title"><span class="num">3</span> 어떤 이야기를 나누고 싶나요?</div>
+          <label class="field" id="f-content">상담 희망 내용
+            <textarea name="content" maxlength="1000" placeholder="진로, 학업, 친구 관계, 마음 건강 등 어떤 이야기든 괜찮아요. 간단히 적어도 돼요." required></textarea>
+            <div class="counter"><span id="count">0</span> / 1000</div>
+            <span class="error">상담 내용을 간단히 적어주세요</span>
+          </label>
+        </div>
+
+        <label class="privacy" id="f-agree">
+          <input type="checkbox" name="agree" />
+          <span>상담 신청을 위해 학년·반·번호·이름과 상담 내용을 수집하는 것에 동의해요. 적어준 내용은 상담 선생님만 확인해요.</span>
+        </label>
+
+        <button type="submit" class="submit" id="submitBtn">상담 신청하기 💌</button>
+      </form>
+
+      <div class="done" id="done">
+        <div class="big">🧡</div>
+        <h2>신청이 잘 전달됐어요!</h2>
+        <p>용기 내어 신청해 줘서 고마워요.<br />선생님이 확인하고 곧 연락할게요.</p>
+        <div class="summary" id="summary"></div>
+        <button class="submit" id="againBtn">새로 신청하기</button>
+      </div>
+    </main>
+
+    <footer>☕ 마음이 힘들 땐 언제든 상담실 문을 두드려 주세요.</footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ▼▼▼ 앱스스크립트를 웹앱으로 배포한 뒤 받은 URL을 여기에 붙여넣으세요 ▼▼▼
+    const SCRIPT_URL = "https://script.google.com/macros/s/여기에_배포_ID를_넣으세요/exec";
+    // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+
+    const form = document.getElementById("form");
+    const $ = (s) => document.querySelector(s);
+
+    // 반(1~7), 번호(1~32) 옵션 채우기
+    function fillSelect(sel, max) {
+      sel.innerHTML = '<option value="">선택</option>' +
+        Array.from({ length: max }, (_, i) => `<option>${i + 1}</option>`).join("");
+    }
+    fillSelect(form.classNo, 7);
+    fillSelect(form.number, 32);
+
+    // 1~9교시 버튼
+    const periodsEl = document.getElementById("periods");
+    for (let p = 1; p <= 9; p++) {
+      periodsEl.insertAdjacentHTML("beforeend",
+        `<label class="period"><input type="radio" name="period" value="${p}교시" /><span>${p}교시</span></label>`);
+    }
+
+    // 날짜: 오늘 이후만
+    const toYMD = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    form.date.min = toYMD(new Date());
+
+    const isWeekend = (ymd) => { const day = new Date(ymd + "T00:00:00").getDay(); return day === 0 || day === 6; };
+
+    // 날짜를 고르면 이미 예약된 교시 비활성화
+    form.date.addEventListener("change", async () => {
+      const date = form.date.value;
+      periodsEl.querySelectorAll("input").forEach((i) => (i.disabled = false));
+      if (!date || isWeekend(date) || SCRIPT_URL.includes("여기에")) return;
+      $("#periodHint").textContent = "예약 현황을 확인하는 중이에요…";
+      try {
+        const res = await fetch(`${SCRIPT_URL}?action=booked&date=${encodeURIComponent(date)}`);
+        const data = await res.json();
+        (data.booked || []).forEach((p) => {
+          const input = periodsEl.querySelector(`input[value="${p}"]`);
+          if (input) { input.disabled = true; input.checked = false; }
+        });
+        $("#periodHint").textContent = data.booked && data.booked.length
+          ? "회색 시간은 이미 다른 친구가 신청했어요."
+          : "모든 시간이 비어 있어요. 편한 시간을 골라주세요.";
+      } catch {
+        $("#periodHint").textContent = "날짜를 고르면 이미 예약된 시간은 회색으로 표시돼요.";
+      }
+    });
+
+    form.content.addEventListener("input", () => ($("#count").textContent = form.content.value.length));
+
+    function showToast(msg) {
+      const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function validate() {
+      const checks = {
+        "f-grade": !!form.grade.value,
+        "f-class": !!form.classNo.value,
+        "f-number": !!form.number.value,
+        "f-name": form.name.value.trim().length >= 2,
+        "f-date": !!form.date.value && form.date.value >= form.date.min && !isWeekend(form.date.value),
+        "f-period": !!form.querySelector('input[name="period"]:checked'),
+        "f-content": form.content.value.trim().length >= 2,
+      };
+      let ok = true;
+      Object.entries(checks).forEach(([id, valid]) => {
+        document.getElementById(id).classList.toggle("invalid", !valid);
+        if (!valid) ok = false;
+      });
+      if (!ok) { showToast("빠진 항목을 확인해 주세요 🙂"); return false; }
+      if (!form.agree.checked) { showToast("개인정보 수집에 동의해 주세요."); return false; }
+      return true;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+      if (SCRIPT_URL.includes("여기에")) { showToast("SCRIPT_URL을 먼저 설정해 주세요."); return; }
+
+      const payload = {
+        grade: form.grade.value,
+        classNo: form.classNo.value,
+        number: form.number.value,
+        name: form.name.value.trim(),
+        date: form.date.value,
+        period: form.querySelector('input[name="period"]:checked').value,
+        content: form.content.value.trim(),
+      };
+
+      const btn = $("#submitBtn");
+      btn.disabled = true; btn.textContent = "전송 중이에요…";
+      try {
+        // text/plain 으로 보내면 CORS 사전요청 없이 앱스스크립트로 전송돼요
+        const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (data.result !== "success") throw new Error(data.message || "전송 실패");
+
+        $("#summary").innerHTML =
+          `<div><b>신청자</b> ${payload.grade}학년 ${payload.classNo}반 ${payload.number}번 ${escapeHtml(payload.name)}</div>` +
+          `<div><b>희망 일시</b> ${payload.date} · ${payload.period}</div>`;
+        form.style.display = "none";
+        $("#done").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        showToast(err.message || "전송에 실패했어요. 잠시 후 다시 시도해 주세요.");
+        if (String(err.message).includes("이미")) form.date.dispatchEvent(new Event("change"));
+      } finally {
+        btn.disabled = false; btn.textContent = "상담 신청하기 💌";
+      }
+    });
+
+    $("#againBtn").addEventListener("click", () => {
+      form.reset(); $("#count").textContent = "0";
+      periodsEl.querySelectorAll("input").forEach((i) => (i.disabled = false));
+      document.querySelectorAll(".invalid").forEach((el) => el.classList.remove("invalid"));
+      $("#done").style.display = "none"; form.style.display = "block";
+    });
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+  </script>
+</body>
+</html>
