@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘 내 마음의 날씨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1E2B45;
+    --ink-soft:#4F5D7A;
+    --glass:rgba(255,255,255,.78);
+    --focus:#1F6FEB;
+    --sky-top:#BFE3FF; --sky-bottom:#F2FAFF; --accent:#2F7CD9;
+  }
+  /* 기분마다 하늘이 바뀌어요 */
+  body[data-mood="happy"]  {--sky-top:#FFC94D; --sky-bottom:#FFF4CF; --accent:#E08600}
+  body[data-mood="calm"]   {--sky-top:#7CC6FF; --sky-bottom:#E3F4FF; --accent:#1F78D1}
+  body[data-mood="soso"]   {--sky-top:#B9C6D6; --sky-bottom:#EEF2F7; --accent:#5A6F8C}
+  body[data-mood="tired"]  {--sky-top:#B7A6E8; --sky-bottom:#F1ECFF; --accent:#6A4FC4}
+  body[data-mood="anxious"]{--sky-top:#8FC9C4; --sky-bottom:#E7F5F3; --accent:#2D8279}
+  body[data-mood="sad"]    {--sky-top:#7E93B5; --sky-bottom:#DCE4F0; --accent:#3F5B8F}
+
+  @property --sky-top{syntax:'<color>';inherits:true;initial-value:#BFE3FF}
+  @property --sky-bottom{syntax:'<color>';inherits:true;initial-value:#F2FAFF}
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{word-break:keep-all; overflow-wrap:break-word}
+  body{
+    margin:0; min-height:100vh; color:var(--ink);
+    font-family:"Gothic A1","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    font-size:17px; line-height:1.6;
+    background:linear-gradient(180deg,var(--sky-top) 0%,var(--sky-bottom) 70%);
+    transition:--sky-top .9s ease, --sky-bottom .9s ease;
+    overflow-x:hidden;
+  }
+  /* 구름 */
+  .clouds{position:fixed; inset:0; pointer-events:none; z-index:0}
+  .cloud{position:absolute; background:#fff; border-radius:999px; opacity:.75; filter:blur(.5px)}
+  .cloud::before,.cloud::after{content:""; position:absolute; background:#fff; border-radius:50%}
+  .c1{width:180px;height:52px;top:9%;left:-40px}
+  .c1::before{width:80px;height:80px;top:-40px;left:30px}.c1::after{width:60px;height:60px;top:-28px;left:90px}
+  .c2{width:220px;height:60px;top:22%;right:-60px;opacity:.55}
+  .c2::before{width:96px;height:96px;top:-50px;left:40px}.c2::after{width:70px;height:70px;top:-30px;left:120px}
+  /* 비 (슬퍼요) */
+  .rain{position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0; transition:opacity .8s;
+    background-image:linear-gradient(transparent 0 70%, rgba(255,255,255,.55) 70% 100%);
+    background-size:2px 26px; }
+  body[data-mood="sad"] .rain{opacity:.5; animation:fall .6s linear infinite;
+    -webkit-mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 23px);
+    mask:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 23px)}
+  @keyframes fall{to{background-position:0 26px}}
+
+  .wrap{
+    position:relative; z-index:1; max-width:1080px; margin:0 auto;
+    padding:clamp(20px,4vw,48px) clamp(14px,3vw,32px) 64px;
+    display:grid; grid-template-columns:1.05fr 1fr; gap:clamp(18px,3vw,36px); align-items:start;
+  }
+  .intro{grid-column:1/-1}
+  h1{font-family:"Jua",sans-serif; font-weight:400; font-size:clamp(36px,6vw,60px); line-height:1.1; margin:0 0 8px; letter-spacing:-1px}
+  .intro p{margin:0; color:var(--ink-soft); font-size:18px}
+
+  .panel{background:var(--glass); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    border-radius:28px; padding:clamp(18px,2.6vw,30px); border:1px solid rgba(255,255,255,.9)}
+  h2{font-family:"Jua",sans-serif; font-weight:400; font-size:26px; margin:0 0 14px}
+  fieldset{border:0; padding:0; margin:0; min-width:0}
+  legend{padding:0}
+
+  /* 날씨 고르기 – 가장 큰 요소 */
+  .forecast{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+  .w{position:relative}
+  .w input{position:absolute; opacity:0; inset:0; margin:0; pointer-events:none}
+  .w label{
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    padding:16px 6px 14px; border-radius:22px; cursor:pointer; background:rgba(255,255,255,.65);
+    border:3px solid transparent; transition:transform .2s, background .2s, border-color .2s;
+  }
+  .w .icon{font-size:clamp(44px,6vw,58px); line-height:1.15}
+  .w .sky{font-size:14px; color:var(--ink-soft)}
+  .w .feel{font-family:"Jua",sans-serif; font-size:21px; line-height:1.3}
+  .w input:checked + label{background:#fff; border-color:var(--accent); transform:translateY(-4px)}
+  .w input:checked + label .icon{animation:bob 1.8s ease-in-out infinite}
+  .w input:focus-visible + label{outline:3px solid var(--focus); outline-offset:3px}
+  @keyframes bob{50%{transform:translateY(-5px)}}
+
+  .row{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:16px}
+  .field label, .field .lab{display:block; font-weight:700; font-size:15px; margin-bottom:6px}
+  select, input[type=text], textarea{
+    width:100%; font:inherit; color:var(--ink); background:#fff;
+    border:2px solid #D5DEEA; border-radius:14px; padding:10px 12px; min-height:50px;
+  }
+  select{appearance:none;-webkit-appearance:none;
+    background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 22px,calc(100% - 12px) 22px; background-size:6px 6px; background-repeat:no-repeat; padding-right:32px}
+  select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus); outline-offset:1px; border-color:transparent}
+  textarea{min-height:150px; resize:vertical}
+  .count{display:block; text-align:right; font-size:14px; color:var(--ink-soft); margin-top:4px}
+
+  .error{background:#FFE9E7; color:#9B2A1D; border-radius:12px; padding:10px 14px; margin:14px 0 0; font-size:16px}
+  .send{
+    margin-top:16px; width:100%; min-height:60px; border:0; border-radius:18px; cursor:pointer;
+    background:var(--accent); color:#fff; font-family:"Jua",sans-serif; font-size:24px;
+    transition:background .6s, transform .1s;
+  }
+  .send:active{transform:scale(.98)}
+  .send:disabled{opacity:.75; cursor:progress}
+  .send:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+
+  /* 보낸 뒤 */
+  body.is-sent .wrap{display:none}
+  .done{position:relative; z-index:1; max-width:540px; margin:12vh auto 0; text-align:center; padding:0 18px}
+  .done .big{font-size:96px; line-height:1; animation:rise .8s both cubic-bezier(.3,1.4,.5,1)}
+  .done h2{font-size:clamp(28px,5vw,40px); margin:14px 0 8px}
+  .done p{margin:0 0 10px; color:var(--ink-soft); font-size:18px}
+  .done .care{background:var(--glass); color:var(--ink); border-radius:16px; padding:12px 16px}
+  .done .demo{font-size:14px}
+  .again{margin-top:14px; min-height:52px; padding:0 28px; border-radius:999px; border:2px solid var(--ink); background:rgba(255,255,255,.6); font:inherit; font-weight:700; color:var(--ink); cursor:pointer}
+  .again:focus-visible{outline:3px solid var(--focus); outline-offset:3px}
+  @keyframes rise{from{transform:translateY(40px) scale(.6);opacity:0}}
+
+  @media (max-width:820px){
+    .wrap{grid-template-columns:1fr}
+  }
+  @media (max-width:480px){
+    .forecast{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .row{grid-template-columns:1fr 1fr}
+    .row .field:last-child{grid-column:1/-1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important; transition:none!important}
+    body[data-mood="sad"] .rain{opacity:.35}
+  }
+</style>
+</head>
+<body>
+<div class="clouds" aria-hidden="true"><div class="cloud c1"></div><div class="cloud c2"></div></div>
+<div class="rain" aria-hidden="true"></div>
+
+<main>
+  <form class="wrap" data-mood-form novalidate>
+    <div class="intro">
+      <h1>오늘 내 마음의 날씨는?</h1>
+      <p>마음 날씨를 골라 선생님께 보내요. 흐린 날도, 비 오는 날도 괜찮아요.</p>
+    </div>
+
+    <section class="panel" aria-labelledby="t-weather">
+      <fieldset>
+        <legend><h2 id="t-weather">마음 날씨 고르기</h2></legend>
+        <div class="forecast">
+          <div class="w"><input type="radio" id="w1" name="mood" value="happy" data-label="행복해요" data-emoji="☀️"><label for="w1"><span class="icon" aria-hidden="true">☀️</span><span class="sky">맑음</span><span class="feel">행복해요</span></label></div>
+          <div class="w"><input type="radio" id="w2" name="mood" value="calm" data-label="편안해요" data-emoji="🌤️"><label for="w2"><span class="icon" aria-hidden="true">🌤️</span><span class="sky">구름 조금</span><span class="feel">편안해요</span></label></div>
+          <div class="w"><input type="radio" id="w3" name="mood" value="soso" data-label="그저 그래요" data-emoji="☁️"><label for="w3"><span class="icon" aria-hidden="true">☁️</span><span class="sky">흐림</span><span class="feel">그저 그래요</span></label></div>
+          <div class="w"><input type="radio" id="w4" name="mood" value="tired" data-label="피곤해요" data-emoji="🌙"><label for="w4"><span class="icon" aria-hidden="true">🌙</span><span class="sky">졸린 밤</span><span class="feel">피곤해요</span></label></div>
+          <div class="w"><input type="radio" id="w5" name="mood" value="anxious" data-label="불안해요" data-emoji="🌪️"><label for="w5"><span class="icon" aria-hidden="true">🌪️</span><span class="sky">바람</span><span class="feel">불안해요</span></label></div>
+          <div class="w"><input type="radio" id="w6" name="mood" value="sad" data-label="슬퍼요" data-emoji="🌧️"><label for="w6"><span class="icon" aria-hidden="true">🌧️</span><span class="sky">비</span><span class="feel">슬퍼요</span></label></div>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="panel" aria-labelledby="t-me">
+      <h2 id="t-me">나를 알려 주세요</h2>
+      <div class="row">
+        <div class="field"><label for="grade">학년</label>
+          <select id="grade" name="grade"><option value="">학년</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select></div>
+        <div class="field"><label for="classNo">반</label>
+          <select id="classNo" name="classNo"><option value="">반</option><option value="1">1반</option><option value="2">2반</option><option value="3">3반</option><option value="4">4반</option><option value="5">5반</option><option value="6">6반</option><option value="7">7반</option></select></div>
+        <div class="field"><label for="number">번호</label>
+          <select id="number" name="number"><option value="">번호</option></select></div>
+      </div>
+      <div class="field" style="margin-bottom:16px"><label for="name">이름</label>
+        <input id="name" name="name" type="text" maxlength="20" autocomplete="off" placeholder="이름"></div>
+      <div class="field"><label for="reason">이런 날씨인 이유</label>
+        <textarea id="reason" name="reason" placeholder="오늘 어떤 일이 있었는지 편하게 적어요"></textarea>
+        <span class="count" data-counter>0 / 300</span></div>
+      <p class="error" role="alert" data-error hidden></p>
+      <button type="submit" class="send">선생님께 보내기</button>
+    </section>
+  </form>
+
+  <section class="done" data-done hidden aria-live="polite">
+    <div class="big" data-done-emoji aria-hidden="true"></div>
+    <h2><span data-done-name></span>의 마음 날씨를 보냈어요</h2>
+    <p>오늘은 ‘<span data-done-mood></span>’ 날씨네요. 알려 줘서 고마워요.</p>
+    <p class="care" data-care hidden>구름이 오래 머무는 날엔 담임선생님이나 Wee클래스에 언제든 들러도 괜찮아요.</p>
+    <p class="demo" data-demo-note hidden>지금은 미리보기라서 스프레드시트에는 저장되지 않았어요.</p>
+    <button type="button" class="again" data-reset>다시 보내기</button>
+  </section>
+</main>
+<script src="../config.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>
